@@ -2,6 +2,8 @@ package com.example.webback.auth;
 
 import com.example.webback.auth.dto.LoginRequest;
 import com.example.webback.auth.dto.RegisterRequest;
+import com.example.webback.auth.dto.ResendOtpRequest;
+import com.example.webback.auth.dto.VerifyOtpRequest;
 import com.example.webback.common.ApiResponse;
 import com.example.webback.security.CustomUserDetails;
 import com.example.webback.user.dto.UserResponse;
@@ -22,10 +24,22 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<UserResponse>> register(@Valid @RequestBody RegisterRequest request) {
-        UserResponse user = authService.register(request);
+    public ResponseEntity<ApiResponse<Void>> register(@Valid @RequestBody RegisterRequest request) {
+        authService.requestRegisterOtp(request);
+        return ResponseEntity.ok(ApiResponse.okMessage("Mã OTP đã được gửi về email, vui lòng xác thực trong 5 phút"));
+    }
+
+    @PostMapping("/register/verify")
+    public ResponseEntity<ApiResponse<UserResponse>> verifyRegisterOtp(@Valid @RequestBody VerifyOtpRequest request) {
+        UserResponse user = authService.verifyRegisterOtp(request);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok("Đăng ký thành công", user));
+                .body(ApiResponse.ok("Xác thực OTP và đăng ký thành công", user));
+    }
+
+    @PostMapping("/register/resend-otp")
+    public ResponseEntity<ApiResponse<Void>> resendRegisterOtp(@Valid @RequestBody ResendOtpRequest request) {
+        authService.resendRegisterOtp(request);
+        return ResponseEntity.ok(ApiResponse.okMessage("Mã OTP mới đã được gửi lại về email"));
     }
 
     @PostMapping("/login")

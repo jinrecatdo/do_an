@@ -1,0 +1,67 @@
+### 1. Đăng ký tài khoản (Gửi OTP về email)
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "nguyenvana",
+  "email": "email_nhan_otp@gmail.com",
+  "password": "Password123!",
+  "fullName": "Nguyễn Văn A",
+  "phone": "0912345678",
+  "address": "123 Cầu Giấy, Hà Nội"
+}
+
+### 2. Gửi lại mã OTP (nếu cần)
+POST http://localhost:8080/api/auth/register/resend-otp
+Content-Type: application/json
+
+{
+  "email": "email_nhan_otp@gmail.com"
+}
+
+### 3. Xác thực OTP để hoàn tất đăng ký
+POST http://localhost:8080/api/auth/register/verify
+Content-Type: application/json
+
+{
+  "email": "email_nhan_otp@gmail.com",
+  "otp": "123456"
+}
+
+### 4. Đăng nhập (bằng username hoặc email)
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "usernameOrEmail": "nguyenvana",
+  "password": "Password123!"
+}
+
+### 5. Lấy thông tin tài khoản đang đăng nhập
+GET http://localhost:8080/api/auth/me
+
+### 6. Lấy profile user
+GET http://localhost:8080/api/users/me
+
+### 7. Cập nhật profile user
+PUT http://localhost:8080/api/users/me
+Content-Type: application/json
+
+{
+  "fullName": "Nguyễn Văn A (Đã cập nhật)",
+  "phone": "0987654321",
+  "address": "456 Xuân Thủy, Cầu Giấy, Hà Nội",
+  "avatarUrl": "https://example.com/avatar.png"
+}
+
+### 8. Đổi mật khẩu
+PUT http://localhost:8080/api/users/me/password
+Content-Type: application/json
+
+{
+  "oldPassword": "Password123!",
+  "newPassword": "NewPassword456!"
+}
+
+### 9. Đăng xuất
+POST http://localhost:8080/api/auth/logout
