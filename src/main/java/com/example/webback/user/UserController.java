@@ -7,9 +7,11 @@ import com.example.webback.user.dto.UpdateProfileRequest;
 import com.example.webback.user.dto.UserResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/users")
@@ -30,6 +32,15 @@ public class UserController {
     ) {
         UserResponse updated = userService.updateProfile(userDetails.getId(), request);
         return ResponseEntity.ok(ApiResponse.ok("Cập nhật thông tin thành công", updated));
+    }
+
+    @PutMapping(value = "/me/avatar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<UserResponse>> updateAvatar(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestParam("file") MultipartFile file
+    ) {
+        UserResponse updated = userService.updateAvatar(userDetails.getId(), file);
+        return ResponseEntity.ok(ApiResponse.ok("Cập nhật ảnh đại diện thành công", updated));
     }
 
     @PutMapping("/me/password")

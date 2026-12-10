@@ -2,6 +2,7 @@ package com.example.webback.user;
 
 import com.example.webback.common.exception.BadRequestException;
 import com.example.webback.common.exception.ResourceNotFoundException;
+import com.example.webback.common.service.CloudinaryService;
 import com.example.webback.user.dto.ChangePasswordRequest;
 import com.example.webback.user.dto.UpdateProfileRequest;
 import com.example.webback.user.dto.UserResponse;
@@ -9,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
@@ -16,6 +18,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CloudinaryService cloudinaryService;
 
     public UserResponse getProfile(Long userId) {
         User user = getUserById(userId);
@@ -28,7 +31,17 @@ public class UserService {
         user.setFullName(request.getFullName().trim());
         user.setPhone(request.getPhone());
         user.setAddress(request.getAddress());
-        user.setAvatarUrl(request.getAvatarUrl());
+        if (request.getAvatarUrl() != null) {
+            user.setAvatarUrl(request.getAvatarUrl());
+        }
+        return UserResponse.from(userRepository.save(user));
+    }
+
+    @Transactional
+    public UserResponse updateAvatar(Long userId, MultipartFile file) {
+        User user = getUserById(userId);
+        String avatarUrl = cloudinaryService.uploadImage(file, "avatars");
+        user.setAvatarUrl(avatarUrl);
         return UserResponse.from(userRepository.save(user));
     }
 
