@@ -63,5 +63,54 @@ Content-Type: application/json
   "newPassword": "NewPassword456!"
 }
 
-### 9. Đăng xuất
+### 9. Cập nhật ảnh đại diện (Upload lên Cloudinary)
+PUT http://localhost:8080/api/users/me/avatar
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="avatar.png"
+Content-Type: image/png
+
+< ./avatar.png
+--WebAppBoundary--
+
+### 10. Đăng xuất
 POST http://localhost:8080/api/auth/logout
+
+### ==========================================
+### ADMIN APIs (Đăng nhập bằng tài khoản admin trước)
+### ==========================================
+
+### 11. Đăng nhập tài khoản Admin
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "usernameOrEmail": "admin",
+  "password": "Admin@123"
+}
+
+### 12. Admin - Xem danh sách người dùng (mặc định page=0, size=10)
+GET http://localhost:8080/api/admin/users
+
+### 13. Admin - Lọc & tìm kiếm người dùng
+GET http://localhost:8080/api/admin/users?keyword=buyer&role=BUYER&isActive=true&page=0&size=10
+
+### 14. Admin - Xem chi tiết người dùng theo ID
+GET http://localhost:8080/api/admin/users/2
+
+### 15. Admin - Vô hiệu hóa tài khoản người dùng (thay 2 bằng ID user cần khóa)
+PATCH http://localhost:8080/api/admin/users/2/status
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### 16. Admin - Kích hoạt lại tài khoản người dùng
+PATCH http://localhost:8080/api/admin/users/2/status
+Content-Type: application/json
+
+{
+  "isActive": true
+}

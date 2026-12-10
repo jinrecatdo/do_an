@@ -7,6 +7,10 @@ import com.example.webback.user.dto.ChangePasswordRequest;
 import com.example.webback.user.dto.UpdateProfileRequest;
 import com.example.webback.user.dto.UserResponse;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -53,6 +57,25 @@ public class UserService {
         }
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
+    }
+
+    public Page<UserResponse> getUsers(String keyword, UserRole role, Boolean isActive, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "createdAt"));
+        String normalizedKeyword = keyword == null ? null : keyword.trim();
+        return userRepository.searchUsers(normalizedKeyword, role, isActive, pageable)
+                .map(UserResponse::from);
+    }
+
+    @Transactional
+    public UserResponse updateUserStatus(Long targetUserId, Long currentAdminId, Boolean isActive) {
+        if (targetUserId.equals(currentAdminId) && Boolean.FALSE.equals(isActive)) {
+            throw new BadRequestException("Không thể tự vô hiệu hóa tài khoản của chính mình");
+        }
+        User user = getUserById(targetUserId);
+        user.setIsActive(isActive);
+        return UserResponse.from(userRepository.save(user));
     }
 
     public User getUserById(Long userId) {
