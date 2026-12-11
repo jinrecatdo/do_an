@@ -1,0 +1,108 @@
+package com.example.webback.shop;
+
+import com.example.webback.common.exception.BadRequestException;
+import com.example.webback.common.exception.DuplicateResourceException;
+import com.example.webback.common.exception.ResourceNotFoundException;
+import com.example.webback.common.service.CloudinaryService;
+import com.example.webback.shop.dto.RegisterShopRequest;
+import com.example.webback.shop.dto.ShopResponse;
+import com.example.webback.shop.dto.UpdateShopRequest;
+import com.example.webback.user.User;
+import com.example.webback.user.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+@Service
+@RequiredArgsConstructor
+public class ShopService {
+
+    private final ShopRepository shopRepository;
+    private final UserRepository userRepository;
+    private final CloudinaryService cloudinaryService;
+
+    @Transactional
+    public ShopResponse registerShop(Long userId, RegisterShopRequest request) {
+        if (shopRepository.existsByUserId(userId)) {
+            throw new DuplicateResourceException("Bạn đã đăng ký cửa hàng rồi");
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
+
+        Shop shop = Shop.builder()
+                .user(user)
+                .shopName(request.getShopName().trim())
+                .description(request.getDescription())
+                .logoUrl(request.getLogoUrl())
+                .address(request.getAddress())
+                .phone(request.getPhone())
+                .isApproved(ShopStatus.PENDING)
+                .build();
+
+        return ShopResponse.from(shopRepository.save(shop));
+    }
+
+    @Transactional(readOnly = true)
+    public ShopResponse getMyShop(Long userId) {
+        Shop shop = shopRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Bạn chưa có cửa hàng"));
+        return ShopResponse.from(shop);
+    }
+
+    @Transactional(readOnly = true)
+    public ShopResponse getPublicShopById(Long shopId) {
+        Shop shop = shopRepository.findByIdAndIsApproved(shopId, ShopStatus.ACTIVE)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy cửa hàng"));
+        return ShopResponse.from(shop);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ShopResponse> getActiveShops(String keyword, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "createdAt"));
+        String normalizedKeyword = keyword == null ? null : keyword.trim();
+        return shopRepository.searchByStatusAndKeyword(ShopStatus.ACTIVE, normalizedKeyword, pageable)
+                .map(ShopResponse::from);
+    }
+
+    @Transactional
+    public ShopResponse updateMyShop(Long userId, UpdateShopRequest request) {
+        Shop shop = shopRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Bạn chưa có cửa hàng"));
+        ensureNotBanned(shop);
+
+        shop.setShopName(request.getShopName().trim());
+        shop.setDescription(request.getDescription());
+        if (request.getLogoUrl() != null) {
+            shop.setLogoUrl(request.getLogoUrl());
+        }
+        shop.setAddress(request.getAddress());
+        shop.setPhone(request.getPhone());
+
+        return ShopResponse.from(shopRepository.save(shop));
+    }
+
+    @Transactional
+    public ShopResponse updateMyShopLogo(Long userId, MultipartFile file) {
+        Shop shop = shopRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Bạn chưa có cửa hàng"));
+        ensureNotBanned(shop);
+
+        String logoUrl = cloudinaryService.uploadImage(file, "shops");
+        shop.setLogoUrl(logoUrl);
+        return ShopResponse.from(shopRepository.save(shop));
+    }
+
+    private void ensureNotBanned(Shop shop) {
+        if (shop.getIsApproved() == ShopStatus.BANNED) {
+            throw new BadRequestException("Cửa hàng đang bị khóa, không thể chỉnh sửa thông tin");
+        }
+    }
+}

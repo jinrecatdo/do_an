@@ -114,3 +114,50 @@ Content-Type: application/json
 {
   "isActive": true
 }
+
+### ==========================================
+### SHOP APIs (Đăng nhập tài khoản user/buyer trước)
+### ==========================================
+
+### 17. Đăng ký mở cửa hàng
+POST http://localhost:8080/api/shops
+Content-Type: application/json
+
+{
+  "shopName": "Cửa hàng Công Nghệ ABC",
+  "description": "Chuyên cung cấp phụ kiện công nghệ chính hãng",
+  "logoUrl": "https://example.com/shop-logo.png",
+  "address": "789 Nguyễn Trãi, Thanh Xuân, Hà Nội",
+  "phone": "0901234567"
+}
+
+### 18. Xem thông tin cửa hàng của tôi
+GET http://localhost:8080/api/shops/me
+
+### 19. Sửa thông tin cửa hàng của tôi
+PUT http://localhost:8080/api/shops/me
+Content-Type: application/json
+
+{
+  "shopName": "Cửa hàng Công Nghệ ABC (Updated)",
+  "description": "Chuyên phụ kiện & thiết bị điện tử chính hãng",
+  "address": "101 Láng Hạ, Đống Đa, Hà Nội",
+  "phone": "0909888777"
+}
+
+### 20. Cập nhật ảnh cửa hàng lên Cloudinary
+PUT http://localhost:8080/api/shops/me/logo
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="shop-logo.png"
+Content-Type: image/png
+
+< ./shop-logo.png
+--WebAppBoundary--
+
+### 21. Xem danh sách cửa hàng đang hoạt động (công khai)
+GET http://localhost:8080/api/shops?keyword=&page=0&size=10
+
+### 22. Xem chi tiết cửa hàng theo ID (công khai, chỉ shop ACTIVE)
+GET http://localhost:8080/api/shops/1
