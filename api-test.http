@@ -177,3 +177,64 @@ PATCH http://localhost:8080/api/admin/shops/1/reject
 
 ### 26. Admin - Khóa (ban) shop
 PATCH http://localhost:8080/api/admin/shops/1/ban
+
+### ==========================================
+### CATEGORY APIs
+### ==========================================
+
+### 27. Công khai - Xem danh sách danh mục đang hoạt động
+GET http://localhost:8080/api/categories
+
+### 28. Admin - Xem tất cả danh mục (lọc tùy chọn isActive, keyword)
+GET http://localhost:8080/api/admin/categories?isActive=&keyword=
+
+### 29. Admin - Thêm danh mục mới
+POST http://localhost:8080/api/admin/categories
+Content-Type: application/json
+
+{
+  "name": "Điện thoại & Phụ kiện",
+  "iconUrl": "https://example.com/phone-icon.png",
+  "sortOrder": 1,
+  "isActive": true
+}
+
+### 30. Admin - Sửa thông tin danh mục
+PUT http://localhost:8080/api/admin/categories/1
+Content-Type: application/json
+
+{
+  "name": "Điện thoại & Tablet",
+  "sortOrder": 2,
+  "isActive": true
+}
+
+### 31. Admin - Thay đổi ảnh danh mục (Upload lên Cloudinary)
+PUT http://localhost:8080/api/admin/categories/1/image
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="category.png"
+Content-Type: image/png
+
+< ./category.png
+--WebAppBoundary--
+
+### 32. Admin - Thay đổi trạng thái danh mục
+PATCH http://localhost:8080/api/admin/categories/1/status
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### 33. Admin - Thay đổi thứ tự danh mục
+PATCH http://localhost:8080/api/admin/categories/1/order
+Content-Type: application/json
+
+{
+  "sortOrder": 5
+}
+
+### 34. Admin - Xóa danh mục
+DELETE http://localhost:8080/api/admin/categories/1
