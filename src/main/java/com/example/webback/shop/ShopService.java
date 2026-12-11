@@ -9,6 +9,7 @@ import com.example.webback.shop.dto.ShopResponse;
 import com.example.webback.shop.dto.UpdateShopRequest;
 import com.example.webback.user.User;
 import com.example.webback.user.UserRepository;
+import com.example.webback.user.UserRole;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -98,6 +99,58 @@ public class ShopService {
         String logoUrl = cloudinaryService.uploadImage(file, "shops");
         shop.setLogoUrl(logoUrl);
         return ShopResponse.from(shopRepository.save(shop));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ShopResponse> getShopsForAdmin(ShopStatus status, String keyword, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "createdAt"));
+        String normalizedKeyword = keyword == null ? null : keyword.trim();
+        return shopRepository.searchByStatusAndKeyword(status, normalizedKeyword, pageable)
+                .map(ShopResponse::from);
+    }
+
+    @Transactional
+    public ShopResponse approveShop(Long shopId) {
+        Shop shop = getShopOrThrow(shopId);
+        if (shop.getIsApproved() == ShopStatus.ACTIVE) {
+            throw new BadRequestException("Cửa hàng đã được duyệt trước đó");
+        }
+        shop.setIsApproved(ShopStatus.ACTIVE);
+
+        User owner = shop.getUser();
+        if (owner.getRole() == UserRole.BUYER) {
+            owner.setRole(UserRole.SELLER);
+            userRepository.save(owner);
+        }
+
+        return ShopResponse.from(shopRepository.save(shop));
+    }
+
+    @Transactional
+    public ShopResponse rejectShop(Long shopId) {
+        Shop shop = getShopOrThrow(shopId);
+        if (shop.getIsApproved() != ShopStatus.PENDING) {
+            throw new BadRequestException("Chỉ có thể từ chối cửa hàng đang chờ duyệt");
+        }
+        shop.setIsApproved(ShopStatus.REJECTED);
+        return ShopResponse.from(shopRepository.save(shop));
+    }
+
+    @Transactional
+    public ShopResponse banShop(Long shopId) {
+        Shop shop = getShopOrThrow(shopId);
+        if (shop.getIsApproved() == ShopStatus.BANNED) {
+            throw new BadRequestException("Cửa hàng đã bị khóa trước đó");
+        }
+        shop.setIsApproved(ShopStatus.BANNED);
+        return ShopResponse.from(shopRepository.save(shop));
+    }
+
+    private Shop getShopOrThrow(Long shopId) {
+        return shopRepository.findById(shopId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy cửa hàng"));
     }
 
     private void ensureNotBanned(Shop shop) {

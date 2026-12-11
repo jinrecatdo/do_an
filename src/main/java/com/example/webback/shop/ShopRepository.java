@@ -15,7 +15,7 @@ public interface ShopRepository extends JpaRepository<Shop, Long> {
 
     @Query("""
             SELECT s FROM Shop s
-            WHERE s.isApproved = :status
+            WHERE (:status IS NULL OR s.isApproved = :status)
               AND (:keyword IS NULL OR :keyword = ''
                    OR LOWER(s.shopName) LIKE LOWER(CONCAT('%', :keyword, '%')))
             """)

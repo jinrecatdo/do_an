@@ -159,5 +159,21 @@ Content-Type: image/png
 ### 21. Xem danh sách cửa hàng đang hoạt động (công khai)
 GET http://localhost:8080/api/shops?keyword=&page=0&size=10
 
-### 22. Xem chi tiết cửa hàng theo ID (công khai, chỉ shop ACTIVE)
+### 22. Xem danh sách cửa hàng theo ID (công khai, chỉ shop ACTIVE)
 GET http://localhost:8080/api/shops/1
+
+### ==========================================
+### ADMIN SHOP APIs (Đăng nhập tài khoản admin trước)
+### ==========================================
+
+### 23. Admin - Xem danh sách shop theo trạng thái (PENDING / ACTIVE / REJECTED / BANNED, bỏ trống để xem tất cả)
+GET http://localhost:8080/api/admin/shops?status=PENDING&keyword=&page=0&size=10
+
+### 24. Admin - Duyệt shop (đồng thời đổi role chủ shop thành SELLER)
+PATCH http://localhost:8080/api/admin/shops/1/approve
+
+### 25. Admin - Từ chối shop (chỉ áp dụng với shop đang PENDING)
+PATCH http://localhost:8080/api/admin/shops/1/reject
+
+### 26. Admin - Khóa (ban) shop
+PATCH http://localhost:8080/api/admin/shops/1/ban
