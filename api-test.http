@@ -238,3 +238,104 @@ Content-Type: application/json
 
 ### 34. Admin - Xóa danh mục
 DELETE http://localhost:8080/api/admin/categories/1
+
+### ==========================================
+### SELLER PRODUCT APIs (Đăng nhập tài khoản SELLER có shop ACTIVE)
+### ==========================================
+
+### 35. Seller - Xem danh sách sản phẩm của shop
+GET http://localhost:8080/api/seller/products?isActive=&keyword=&page=0&size=10
+
+### 36. Seller - Thêm sản phẩm mới (yêu cầu file ảnh chính thứ tự 0, ảnh phụ tùy chọn tối đa 4)
+POST http://localhost:8080/api/seller/products
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="categoryId"
+
+1
+--WebAppBoundary
+Content-Disposition: form-data; name="name"
+
+Tai nghe Bluetooth Pro
+--WebAppBoundary
+Content-Disposition: form-data; name="description"
+
+Chống ồn chủ động, pin 30 giờ
+--WebAppBoundary
+Content-Disposition: form-data; name="price"
+
+1290000
+--WebAppBoundary
+Content-Disposition: form-data; name="stockQuantity"
+
+50
+--WebAppBoundary
+Content-Disposition: form-data; name="isActive"
+
+true
+--WebAppBoundary
+Content-Disposition: form-data; name="primaryImage"; filename="primary.png"
+Content-Type: image/png
+
+< ./primary.png
+--WebAppBoundary--
+
+### 37. Seller - Sửa thông tin sản phẩm
+PUT http://localhost:8080/api/seller/products/1
+Content-Type: application/json
+
+{
+  "categoryId": 1,
+  "name": "Tai nghe Bluetooth Pro Max",
+  "description": "Bản nâng cấp chống ồn chủ động",
+  "price": 1490000,
+  "stockQuantity": 45,
+  "isActive": true
+}
+
+### 38. Seller - Cập nhật ảnh theo thứ tự (0 = ảnh chính set primary, 1..4 = ảnh phụ; xóa ảnh cũ ở thứ tự đó trong DB)
+PUT http://localhost:8080/api/seller/products/1/images/0
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="new-primary.png"
+Content-Type: image/png
+
+< ./new-primary.png
+--WebAppBoundary--
+
+### 39. Seller - Cập nhật toàn bộ danh sách ảnh phụ (1 đến 4 file, thứ tự 1..4)
+PUT http://localhost:8080/api/seller/products/1/images/secondary
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="files"; filename="sub1.png"
+Content-Type: image/png
+
+< ./sub1.png
+--WebAppBoundary
+Content-Disposition: form-data; name="files"; filename="sub2.png"
+Content-Type: image/png
+
+< ./sub2.png
+--WebAppBoundary--
+
+### 40. Seller - Xóa ảnh phụ theo thứ tự (1..4)
+DELETE http://localhost:8080/api/seller/products/1/images/1
+
+### 41. Seller - Thay đổi trạng thái sản phẩm
+PATCH http://localhost:8080/api/seller/products/1/status
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### 42. Seller - Thay đổi số lượng tồn kho
+PATCH http://localhost:8080/api/seller/products/1/stock
+Content-Type: application/json
+
+{
+  "stockQuantity": 100
+}
