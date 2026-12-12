@@ -24,4 +24,20 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             @Param("keyword") String keyword,
             Pageable pageable
     );
+
+    @Query("""
+            SELECT p FROM Product p
+            WHERE (:isActive IS NULL OR p.isActive = :isActive)
+              AND (:categoryId IS NULL OR p.category.id = :categoryId)
+              AND (:shopId IS NULL OR p.shop.id = :shopId)
+              AND (:keyword IS NULL OR :keyword = ''
+                   OR LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')))
+            """)
+    Page<Product> searchForAdmin(
+            @Param("isActive") Boolean isActive,
+            @Param("categoryId") Long categoryId,
+            @Param("shopId") Long shopId,
+            @Param("keyword") String keyword,
+            Pageable pageable
+    );
 }

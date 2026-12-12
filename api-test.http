@@ -339,3 +339,19 @@ Content-Type: application/json
 {
   "stockQuantity": 100
 }
+
+### 43. Seller - Xem chi tiết sản phẩm của shop mình
+GET http://localhost:8080/api/seller/products/1
+
+### ==========================================
+### ADMIN PRODUCT APIs (Đăng nhập tài khoản admin trước)
+### ==========================================
+
+### 44. Admin - Xem danh sách sản phẩm (lọc isActive, categoryId, shopId, keyword; sắp xếp sortBy=soldQuantity|avgRating|createdAt, sortDir=asc|desc)
+GET http://localhost:8080/api/admin/products?isActive=true&categoryId=&shopId=&keyword=&sortBy=soldQuantity&sortDir=desc&page=0&size=10
+
+### 45. Admin - Xem danh sách sản phẩm sắp xếp theo sao đánh giá tăng dần
+GET http://localhost:8080/api/admin/products?sortBy=avgRating&sortDir=asc&page=0&size=10
+
+### 46. Admin - Xem chi tiết sản phẩm theo ID
+GET http://localhost:8080/api/admin/products/1

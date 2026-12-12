@@ -39,6 +39,16 @@ public class SellerProductController {
         ));
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<ProductResponse>> getMyProductDetail(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long id
+    ) {
+        return ResponseEntity.ok(ApiResponse.ok(
+                productService.getProductDetailForSeller(userDetails.getId(), id)
+        ));
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<ProductResponse>> createProduct(
             @AuthenticationPrincipal CustomUserDetails userDetails,

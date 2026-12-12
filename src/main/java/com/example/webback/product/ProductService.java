@@ -45,6 +45,51 @@ public class ProductService {
                 .map(ProductResponse::from);
     }
 
+    @Transactional(readOnly = true)
+    public ProductResponse getProductDetailForSeller(Long userId, Long productId) {
+        return ProductResponse.from(getOwnedProduct(productId, userId));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProductResponse> getProductsForAdmin(
+            Boolean isActive,
+            Long categoryId,
+            Long shopId,
+            String keyword,
+            String sortBy,
+            String sortDir,
+            int page,
+            int size
+    ) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Sort.Direction direction = "asc".equalsIgnoreCase(sortDir) ? Sort.Direction.ASC : Sort.Direction.DESC;
+        String sortField = resolveAdminSortField(sortBy);
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(direction, sortField).and(Sort.by(Sort.Direction.DESC, "id")));
+        String normalizedKeyword = keyword == null ? null : keyword.trim();
+        return productRepository.searchForAdmin(isActive, categoryId, shopId, normalizedKeyword, pageable)
+                .map(ProductResponse::from);
+    }
+
+    @Transactional(readOnly = true)
+    public ProductResponse getProductDetailForAdmin(Long productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm"));
+        return ProductResponse.from(product);
+    }
+
+    private String resolveAdminSortField(String sortBy) {
+        if (sortBy == null || sortBy.isBlank()) {
+            return "createdAt";
+        }
+        return switch (sortBy.trim()) {
+            case "soldQuantity", "sold" -> "soldQuantity";
+            case "avgRating", "rating" -> "avgRating";
+            case "createdAt" -> "createdAt";
+            default -> throw new BadRequestException("Trường sắp xếp không hợp lệ (chỉ hỗ trợ soldQuantity, avgRating, createdAt)");
+        };
+    }
+
     @Transactional
     public ProductResponse createProduct(
             Long userId,
