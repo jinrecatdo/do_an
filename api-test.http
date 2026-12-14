@@ -365,3 +365,39 @@ GET http://localhost:8080/api/products?categoryId=&keyword=&minRating=4.0&sortBy
 
 ### 48. Public - Xem chi tiết sản phẩm đang hoạt động
 GET http://localhost:8080/api/products/1
+
+### ==========================================
+### CART APIs (Đăng nhập tài khoản BUYER hoặc SELLER)
+### ==========================================
+
+### 49. Xem giỏ hàng
+GET http://localhost:8080/api/cart
+
+### 50. Thêm sản phẩm vào giỏ hàng
+POST http://localhost:8080/api/cart/items
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "quantity": 2
+}
+
+### 51. Thay đổi số lượng sản phẩm trong giỏ hàng
+PUT http://localhost:8080/api/cart/items/1
+Content-Type: application/json
+
+{
+  "quantity": 5
+}
+
+### 52. Tăng số lượng sản phẩm trong giỏ (+1 hoặc ?amount=2)
+PATCH http://localhost:8080/api/cart/items/1/increase?amount=1
+
+### 53. Giảm số lượng sản phẩm trong giỏ (-1 hoặc ?amount=2; về <= 0 tự xóa)
+PATCH http://localhost:8080/api/cart/items/1/decrease?amount=1
+
+### 54. Xóa 1 sản phẩm khỏi giỏ hàng
+DELETE http://localhost:8080/api/cart/items/1
+
+### 55. Xóa toàn bộ sản phẩm trong giỏ hàng
+DELETE http://localhost:8080/api/cart
