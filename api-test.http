@@ -355,3 +355,13 @@ GET http://localhost:8080/api/admin/products?sortBy=avgRating&sortDir=asc&page=0
 
 ### 46. Admin - Xem chi tiết sản phẩm theo ID
 GET http://localhost:8080/api/admin/products/1
+
+### ==========================================
+### PUBLIC PRODUCT APIs (Không cần đăng nhập)
+### ==========================================
+
+### 47. Public - Lấy danh sách sản phẩm (lọc categoryId, keyword, minRating; sắp xếp giá/sao/lượt bán tăng hoặc giảm: sortBy=price&sortDir=asc|desc)
+GET http://localhost:8080/api/products?categoryId=&keyword=&minRating=4.0&sortBy=price&sortDir=asc&page=0&size=10
+
+### 48. Public - Xem chi tiết sản phẩm đang hoạt động
+GET http://localhost:8080/api/products/1
