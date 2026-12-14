@@ -401,3 +401,34 @@ DELETE http://localhost:8080/api/cart/items/1
 
 ### 55. Xóa toàn bộ sản phẩm trong giỏ hàng
 DELETE http://localhost:8080/api/cart
+
+### ==========================================
+### ORDER APIs (Đăng nhập buyer1 / Buyer@123)
+### ==========================================
+
+### 56. Tạo danh sách đơn ảo tách theo shop (xem trước giá từng chi tiết, từng shop, tổng các đơn)
+POST http://localhost:8080/api/orders/preview
+Content-Type: application/json
+
+{
+  "productIds": [1, 3, 5]
+}
+
+### 57. Đặt hàng (kiểm tra tồn kho, trừ tồn kho, lưu đơn tách theo shop, xóa sản phẩm khỏi giỏ)
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{
+  "productIds": [1, 3, 5],
+  "shippingAddress": "123 Cầu Giấy, Hà Nội",
+  "receiverName": "Nguyễn Văn Mua",
+  "phone": "0912345678",
+  "paymentMethod": "COD",
+  "note": "Giao giờ hành chính"
+}
+
+### 58. Xem lịch sử đơn hàng của tôi (lọc tùy chọn status: PENDING | CONFIRMED | SHIPPING | DELIVERED | COMPLETED | CANCELLED)
+GET http://localhost:8080/api/orders?status=PENDING&page=0&size=10
+
+### 59. Xem chi tiết đơn hàng của tôi theo ID
+GET http://localhost:8080/api/orders/1

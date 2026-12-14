@@ -7,6 +7,7 @@ import java.util.Optional;
 
 public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     List<CartItem> findAllByUserIdOrderByIdDesc(Long userId);
+    List<CartItem> findAllByUserIdAndProductIdInOrderByIdDesc(Long userId, List<Long> productIds);
     Optional<CartItem> findByUserIdAndProductId(Long userId, Long productId);
     void deleteAllByUserId(Long userId);
 }
