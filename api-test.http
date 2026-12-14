@@ -470,3 +470,24 @@ GET http://localhost:8080/api/admin/orders/1
 
 ### 69. Admin - Hủy đơn hàng chưa hoàn thành (mọi trạng thái trừ COMPLETED và CANCELLED)
 PATCH http://localhost:8080/api/admin/orders/1/cancel
+
+### ==========================================
+### REVIEW APIs
+### ==========================================
+
+### 70. User / Seller - Gửi hoặc cập nhật đánh giá sản phẩm (đơn hàng phải COMPLETED, rating 1..5, comment tùy chọn)
+POST http://localhost:8080/api/reviews
+Content-Type: application/json
+
+{
+  "orderId": 1,
+  "productId": 1,
+  "rating": 5,
+  "comment": "Sản phẩm rất tốt, giao hàng nhanh!"
+}
+
+### 71. Public - Xem số sao trung bình, lượt đánh giá và bình luận của sản phẩm
+GET http://localhost:8080/api/products/1/reviews?page=0&size=10
+
+### 72. Admin - Xóa đánh giá
+DELETE http://localhost:8080/api/admin/reviews/1
