@@ -58,4 +58,22 @@ public class OrderController {
     ) {
         return ResponseEntity.ok(ApiResponse.ok(orderService.getMyOrderDetail(userDetails.getId(), id)));
     }
+
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<ApiResponse<OrderResponse>> cancelMyOrder(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long id
+    ) {
+        OrderResponse updated = orderService.cancelOrderByUser(userDetails.getId(), id);
+        return ResponseEntity.ok(ApiResponse.ok("Đã hủy đơn hàng", updated));
+    }
+
+    @PatchMapping("/{id}/complete")
+    public ResponseEntity<ApiResponse<OrderResponse>> completeMyOrder(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Long id
+    ) {
+        OrderResponse updated = orderService.completeOrderByUser(userDetails.getId(), id);
+        return ResponseEntity.ok(ApiResponse.ok("Đã xác nhận hoàn thành đơn hàng", updated));
+    }
 }

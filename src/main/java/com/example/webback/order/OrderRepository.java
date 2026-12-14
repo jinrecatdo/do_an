@@ -23,4 +23,28 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     );
 
     Optional<Order> findByIdAndUserId(Long id, Long userId);
+
+    @Query("""
+            SELECT DISTINCT o FROM Order o
+            JOIN o.items i
+            WHERE i.shop.id = :shopId
+              AND (:status IS NULL OR o.status = :status)
+            ORDER BY o.createdAt DESC
+            """)
+    Page<Order> findSellerOrders(
+            @Param("shopId") Long shopId,
+            @Param("status") OrderStatus status,
+            Pageable pageable
+    );
+
+    @Query("""
+            SELECT DISTINCT o FROM Order o
+            JOIN o.items i
+            WHERE o.id = :orderId
+              AND i.shop.id = :shopId
+            """)
+    Optional<Order> findByIdAndShopId(
+            @Param("orderId") Long orderId,
+            @Param("shopId") Long shopId
+    );
 }

@@ -9,6 +9,7 @@ import com.example.webback.product.Product;
 import com.example.webback.product.ProductImage;
 import com.example.webback.product.ProductRepository;
 import com.example.webback.shop.Shop;
+import com.example.webback.shop.ShopRepository;
 import com.example.webback.shop.ShopStatus;
 import com.example.webback.user.User;
 import com.example.webback.user.UserRepository;
@@ -38,6 +39,7 @@ public class OrderService {
     private final CartItemRepository cartItemRepository;
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
+    private final ShopRepository shopRepository;
     private final SecureRandom secureRandom = new SecureRandom();
 
     @Transactional(readOnly = true)
@@ -181,6 +183,100 @@ public class OrderService {
         Order order = orderRepository.findByIdAndUserId(orderId, userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng"));
         return OrderResponse.from(order);
+    }
+
+    @Transactional
+    public OrderResponse cancelOrderByUser(Long userId, Long orderId) {
+        Order order = orderRepository.findByIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng"));
+        return cancelOrderInternal(order);
+    }
+
+    @Transactional
+    public OrderResponse completeOrderByUser(Long userId, Long orderId) {
+        Order order = orderRepository.findByIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng"));
+        if (order.getStatus() != OrderStatus.SHIPPING) {
+            throw new BadRequestException("Chỉ có thể hoàn thành đơn hàng đang ở trạng thái SHIPPING");
+        }
+        order.setStatus(OrderStatus.COMPLETED);
+        order.setCompletedAt(LocalDateTime.now());
+        return OrderResponse.from(orderRepository.save(order));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<OrderResponse> getSellerOrders(Long userId, OrderStatus status, int page, int size) {
+        Shop shop = getActiveSellerShop(userId);
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Pageable pageable = PageRequest.of(safePage, safeSize);
+        return orderRepository.findSellerOrders(shop.getId(), status, pageable)
+                .map(OrderResponse::from);
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponse getSellerOrderDetail(Long userId, Long orderId) {
+        Order order = getSellerOwnedOrder(userId, orderId);
+        return OrderResponse.from(order);
+    }
+
+    @Transactional
+    public OrderResponse confirmOrder(Long userId, Long orderId) {
+        Order order = getSellerOwnedOrder(userId, orderId);
+        if (order.getStatus() != OrderStatus.PENDING) {
+            throw new BadRequestException("Chỉ có thể xác nhận đơn hàng đang ở trạng thái PENDING");
+        }
+        order.setStatus(OrderStatus.CONFIRMED);
+        return OrderResponse.from(orderRepository.save(order));
+    }
+
+    @Transactional
+    public OrderResponse shipOrder(Long userId, Long orderId) {
+        Order order = getSellerOwnedOrder(userId, orderId);
+        if (order.getStatus() != OrderStatus.CONFIRMED) {
+            throw new BadRequestException("Chỉ có thể chuyển giao hàng khi đơn hàng đang ở trạng thái CONFIRMED");
+        }
+        order.setStatus(OrderStatus.SHIPPING);
+        return OrderResponse.from(orderRepository.save(order));
+    }
+
+    @Transactional
+    public OrderResponse cancelOrderBySeller(Long userId, Long orderId) {
+        Order order = getSellerOwnedOrder(userId, orderId);
+        return cancelOrderInternal(order);
+    }
+
+    private OrderResponse cancelOrderInternal(Order order) {
+        if (order.getStatus() != OrderStatus.PENDING && order.getStatus() != OrderStatus.CONFIRMED) {
+            throw new BadRequestException("Chỉ có thể hủy đơn hàng ở trạng thái PENDING hoặc CONFIRMED");
+        }
+
+        for (OrderItem item : order.getItems()) {
+            Product product = item.getProduct();
+            int qty = item.getQuantity();
+            product.setStockQuantity(product.getStockQuantity() + qty);
+            product.setSoldQuantity(Math.max(0, product.getSoldQuantity() - qty));
+            productRepository.save(product);
+        }
+
+        order.setStatus(OrderStatus.CANCELLED);
+        order.setCancelledAt(LocalDateTime.now());
+        return OrderResponse.from(orderRepository.save(order));
+    }
+
+    private Shop getActiveSellerShop(Long userId) {
+        Shop shop = shopRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Bạn chưa đăng ký cửa hàng"));
+        if (shop.getIsApproved() != ShopStatus.ACTIVE) {
+            throw new BadRequestException("Cửa hàng chưa được duyệt hoặc đang bị khóa");
+        }
+        return shop;
+    }
+
+    private Order getSellerOwnedOrder(Long userId, Long orderId) {
+        Shop shop = getActiveSellerShop(userId);
+        return orderRepository.findByIdAndShopId(orderId, shop.getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng trong cửa hàng của bạn"));
     }
 
     private List<CartItem> loadAndValidateSelectedCartItems(Long userId, List<Long> productIds) {

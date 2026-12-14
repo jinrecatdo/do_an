@@ -432,3 +432,28 @@ GET http://localhost:8080/api/orders?status=PENDING&page=0&size=10
 
 ### 59. Xem chi tiết đơn hàng của tôi theo ID
 GET http://localhost:8080/api/orders/1
+
+### 60. User - Hủy đơn hàng (chỉ khi PENDING hoặc CONFIRMED)
+PATCH http://localhost:8080/api/orders/1/cancel
+
+### 61. User - Xác nhận hoàn thành đơn hàng (từ SHIPPING -> COMPLETED)
+PATCH http://localhost:8080/api/orders/1/complete
+
+### ==========================================
+### SELLER ORDER APIs (Đăng nhập seller1 / Seller@123)
+### ==========================================
+
+### 62. Seller - Xem danh sách đơn hàng của shop (lọc tùy chọn status)
+GET http://localhost:8080/api/seller/orders?status=PENDING&page=0&size=10
+
+### 63. Seller - Xem chi tiết đơn hàng của shop theo ID
+GET http://localhost:8080/api/seller/orders/1
+
+### 64. Seller - Xác nhận đơn hàng (PENDING -> CONFIRMED)
+PATCH http://localhost:8080/api/seller/orders/1/confirm
+
+### 65. Seller - Chuyển sang đang giao hàng (CONFIRMED -> SHIPPING)
+PATCH http://localhost:8080/api/seller/orders/1/ship
+
+### 66. Seller - Hủy đơn hàng (chỉ khi PENDING hoặc CONFIRMED)
+PATCH http://localhost:8080/api/seller/orders/1/cancel
