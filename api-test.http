@@ -457,3 +457,16 @@ PATCH http://localhost:8080/api/seller/orders/1/ship
 
 ### 66. Seller - Hủy đơn hàng (chỉ khi PENDING hoặc CONFIRMED)
 PATCH http://localhost:8080/api/seller/orders/1/cancel
+
+### ==========================================
+### ADMIN ORDER APIs (Đăng nhập admin / Admin@123)
+### ==========================================
+
+### 67. Admin - Xem danh sách đơn hàng (lọc tùy chọn status, shopId, userId)
+GET http://localhost:8080/api/admin/orders?status=&shopId=&userId=&page=0&size=10
+
+### 68. Admin - Xem chi tiết đơn hàng theo ID
+GET http://localhost:8080/api/admin/orders/1
+
+### 69. Admin - Hủy đơn hàng chưa hoàn thành (mọi trạng thái trừ COMPLETED và CANCELLED)
+PATCH http://localhost:8080/api/admin/orders/1/cancel

@@ -47,4 +47,19 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             @Param("orderId") Long orderId,
             @Param("shopId") Long shopId
     );
+
+    @Query("""
+            SELECT DISTINCT o FROM Order o
+            JOIN o.items i
+            WHERE (:status IS NULL OR o.status = :status)
+              AND (:shopId IS NULL OR i.shop.id = :shopId)
+              AND (:userId IS NULL OR o.user.id = :userId)
+            ORDER BY o.createdAt DESC
+            """)
+    Page<Order> findOrdersForAdmin(
+            @Param("status") OrderStatus status,
+            @Param("shopId") Long shopId,
+            @Param("userId") Long userId,
+            Pageable pageable
+    );
 }

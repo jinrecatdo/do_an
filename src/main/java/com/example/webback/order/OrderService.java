@@ -246,11 +246,43 @@ public class OrderService {
         return cancelOrderInternal(order);
     }
 
+    @Transactional(readOnly = true)
+    public Page<OrderResponse> getOrdersForAdmin(OrderStatus status, Long shopId, Long userId, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.min(Math.max(size, 1), 100);
+        Pageable pageable = PageRequest.of(safePage, safeSize);
+        return orderRepository.findOrdersForAdmin(status, shopId, userId, pageable)
+                .map(OrderResponse::from);
+    }
+
+    @Transactional(readOnly = true)
+    public OrderResponse getOrderDetailForAdmin(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng"));
+        return OrderResponse.from(order);
+    }
+
+    @Transactional
+    public OrderResponse cancelOrderByAdmin(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng"));
+        if (order.getStatus() == OrderStatus.COMPLETED) {
+            throw new BadRequestException("Không thể hủy đơn hàng đã hoàn thành");
+        }
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new BadRequestException("Đơn hàng đã bị hủy trước đó");
+        }
+        return restoreStockAndCancel(order);
+    }
+
     private OrderResponse cancelOrderInternal(Order order) {
         if (order.getStatus() != OrderStatus.PENDING && order.getStatus() != OrderStatus.CONFIRMED) {
             throw new BadRequestException("Chỉ có thể hủy đơn hàng ở trạng thái PENDING hoặc CONFIRMED");
         }
+        return restoreStockAndCancel(order);
+    }
 
+    private OrderResponse restoreStockAndCancel(Order order) {
         for (OrderItem item : order.getItems()) {
             Product product = item.getProduct();
             int qty = item.getQuantity();
