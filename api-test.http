@@ -63,5 +63,431 @@ Content-Type: application/json
   "newPassword": "NewPassword456!"
 }
 
-### 9. Đăng xuất
+### 9. Cập nhật ảnh đại diện (Upload lên Cloudinary)
+PUT http://localhost:8080/api/users/me/avatar
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="avatar.png"
+Content-Type: image/png
+
+< ./avatar.png
+--WebAppBoundary--
+
+### 10. Đăng xuất
 POST http://localhost:8080/api/auth/logout
+
+### ==========================================
+### ADMIN APIs (Đăng nhập bằng tài khoản admin trước)
+### ==========================================
+
+### 11. Đăng nhập tài khoản Admin
+POST http://localhost:8080/api/auth/login
+Content-Type: application/json
+
+{
+  "usernameOrEmail": "admin",
+  "password": "Admin@123"
+}
+
+### 12. Admin - Xem danh sách người dùng (mặc định page=0, size=10)
+GET http://localhost:8080/api/admin/users
+
+### 13. Admin - Lọc & tìm kiếm người dùng
+GET http://localhost:8080/api/admin/users?keyword=buyer&role=BUYER&isActive=true&page=0&size=10
+
+### 14. Admin - Xem chi tiết người dùng theo ID
+GET http://localhost:8080/api/admin/users/2
+
+### 15. Admin - Vô hiệu hóa tài khoản người dùng (thay 2 bằng ID user cần khóa)
+PATCH http://localhost:8080/api/admin/users/2/status
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### 16. Admin - Kích hoạt lại tài khoản người dùng
+PATCH http://localhost:8080/api/admin/users/2/status
+Content-Type: application/json
+
+{
+  "isActive": true
+}
+
+### ==========================================
+### SHOP APIs (Đăng nhập tài khoản user/buyer trước)
+### ==========================================
+
+### 17. Đăng ký mở cửa hàng
+POST http://localhost:8080/api/shops
+Content-Type: application/json
+
+{
+  "shopName": "Cửa hàng Công Nghệ ABC",
+  "description": "Chuyên cung cấp phụ kiện công nghệ chính hãng",
+  "logoUrl": "https://example.com/shop-logo.png",
+  "address": "789 Nguyễn Trãi, Thanh Xuân, Hà Nội",
+  "phone": "0901234567"
+}
+
+### 18. Xem thông tin cửa hàng của tôi
+GET http://localhost:8080/api/shops/me
+
+### 19. Sửa thông tin cửa hàng của tôi
+PUT http://localhost:8080/api/shops/me
+Content-Type: application/json
+
+{
+  "shopName": "Cửa hàng Công Nghệ ABC (Updated)",
+  "description": "Chuyên phụ kiện & thiết bị điện tử chính hãng",
+  "address": "101 Láng Hạ, Đống Đa, Hà Nội",
+  "phone": "0909888777"
+}
+
+### 20. Cập nhật ảnh cửa hàng lên Cloudinary
+PUT http://localhost:8080/api/shops/me/logo
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="shop-logo.png"
+Content-Type: image/png
+
+< ./shop-logo.png
+--WebAppBoundary--
+
+### 21. Xem danh sách cửa hàng đang hoạt động (công khai)
+GET http://localhost:8080/api/shops?keyword=&page=0&size=10
+
+### 22. Xem danh sách cửa hàng theo ID (công khai, chỉ shop ACTIVE)
+GET http://localhost:8080/api/shops/1
+
+### ==========================================
+### ADMIN SHOP APIs (Đăng nhập tài khoản admin trước)
+### ==========================================
+
+### 23. Admin - Xem danh sách shop theo trạng thái (PENDING / ACTIVE / REJECTED / BANNED, bỏ trống để xem tất cả)
+GET http://localhost:8080/api/admin/shops?status=PENDING&keyword=&page=0&size=10
+
+### 24. Admin - Duyệt shop (đồng thời đổi role chủ shop thành SELLER)
+PATCH http://localhost:8080/api/admin/shops/1/approve
+
+### 25. Admin - Từ chối shop (chỉ áp dụng với shop đang PENDING)
+PATCH http://localhost:8080/api/admin/shops/1/reject
+
+### 26. Admin - Khóa (ban) shop
+PATCH http://localhost:8080/api/admin/shops/1/ban
+
+### ==========================================
+### CATEGORY APIs
+### ==========================================
+
+### 27. Công khai - Xem danh sách danh mục đang hoạt động
+GET http://localhost:8080/api/categories
+
+### 28. Admin - Xem tất cả danh mục (lọc tùy chọn isActive, keyword)
+GET http://localhost:8080/api/admin/categories?isActive=&keyword=
+
+### 29. Admin - Thêm danh mục mới
+POST http://localhost:8080/api/admin/categories
+Content-Type: application/json
+
+{
+  "name": "Điện thoại & Phụ kiện",
+  "iconUrl": "https://example.com/phone-icon.png",
+  "sortOrder": 1,
+  "isActive": true
+}
+
+### 30. Admin - Sửa thông tin danh mục
+PUT http://localhost:8080/api/admin/categories/1
+Content-Type: application/json
+
+{
+  "name": "Điện thoại & Tablet",
+  "sortOrder": 2,
+  "isActive": true
+}
+
+### 31. Admin - Thay đổi ảnh danh mục (Upload lên Cloudinary)
+PUT http://localhost:8080/api/admin/categories/1/image
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="category.png"
+Content-Type: image/png
+
+< ./category.png
+--WebAppBoundary--
+
+### 32. Admin - Thay đổi trạng thái danh mục
+PATCH http://localhost:8080/api/admin/categories/1/status
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### 33. Admin - Thay đổi thứ tự danh mục
+PATCH http://localhost:8080/api/admin/categories/1/order
+Content-Type: application/json
+
+{
+  "sortOrder": 5
+}
+
+### 34. Admin - Xóa danh mục
+DELETE http://localhost:8080/api/admin/categories/1
+
+### ==========================================
+### SELLER PRODUCT APIs (Đăng nhập tài khoản SELLER có shop ACTIVE)
+### ==========================================
+
+### 35. Seller - Xem danh sách sản phẩm của shop
+GET http://localhost:8080/api/seller/products?isActive=&keyword=&page=0&size=10
+
+### 36. Seller - Thêm sản phẩm mới (yêu cầu file ảnh chính thứ tự 0, ảnh phụ tùy chọn tối đa 4)
+POST http://localhost:8080/api/seller/products
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="categoryId"
+
+1
+--WebAppBoundary
+Content-Disposition: form-data; name="name"
+
+Tai nghe Bluetooth Pro
+--WebAppBoundary
+Content-Disposition: form-data; name="description"
+
+Chống ồn chủ động, pin 30 giờ
+--WebAppBoundary
+Content-Disposition: form-data; name="price"
+
+1290000
+--WebAppBoundary
+Content-Disposition: form-data; name="stockQuantity"
+
+50
+--WebAppBoundary
+Content-Disposition: form-data; name="isActive"
+
+true
+--WebAppBoundary
+Content-Disposition: form-data; name="primaryImage"; filename="primary.png"
+Content-Type: image/png
+
+< ./primary.png
+--WebAppBoundary--
+
+### 37. Seller - Sửa thông tin sản phẩm
+PUT http://localhost:8080/api/seller/products/1
+Content-Type: application/json
+
+{
+  "categoryId": 1,
+  "name": "Tai nghe Bluetooth Pro Max",
+  "description": "Bản nâng cấp chống ồn chủ động",
+  "price": 1490000,
+  "stockQuantity": 45,
+  "isActive": true
+}
+
+### 38. Seller - Cập nhật ảnh theo thứ tự (0 = ảnh chính set primary, 1..4 = ảnh phụ; xóa ảnh cũ ở thứ tự đó trong DB)
+PUT http://localhost:8080/api/seller/products/1/images/0
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="new-primary.png"
+Content-Type: image/png
+
+< ./new-primary.png
+--WebAppBoundary--
+
+### 39. Seller - Cập nhật toàn bộ danh sách ảnh phụ (1 đến 4 file, thứ tự 1..4)
+PUT http://localhost:8080/api/seller/products/1/images/secondary
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="files"; filename="sub1.png"
+Content-Type: image/png
+
+< ./sub1.png
+--WebAppBoundary
+Content-Disposition: form-data; name="files"; filename="sub2.png"
+Content-Type: image/png
+
+< ./sub2.png
+--WebAppBoundary--
+
+### 40. Seller - Xóa ảnh phụ theo thứ tự (1..4)
+DELETE http://localhost:8080/api/seller/products/1/images/1
+
+### 41. Seller - Thay đổi trạng thái sản phẩm
+PATCH http://localhost:8080/api/seller/products/1/status
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### 42. Seller - Thay đổi số lượng tồn kho
+PATCH http://localhost:8080/api/seller/products/1/stock
+Content-Type: application/json
+
+{
+  "stockQuantity": 100
+}
+
+### 43. Seller - Xem chi tiết sản phẩm của shop mình
+GET http://localhost:8080/api/seller/products/1
+
+### ==========================================
+### ADMIN PRODUCT APIs (Đăng nhập tài khoản admin trước)
+### ==========================================
+
+### 44. Admin - Xem danh sách sản phẩm (lọc isActive, categoryId, shopId, keyword; sắp xếp sortBy=soldQuantity|avgRating|createdAt, sortDir=asc|desc)
+GET http://localhost:8080/api/admin/products?isActive=true&categoryId=&shopId=&keyword=&sortBy=soldQuantity&sortDir=desc&page=0&size=10
+
+### 45. Admin - Xem danh sách sản phẩm sắp xếp theo sao đánh giá tăng dần
+GET http://localhost:8080/api/admin/products?sortBy=avgRating&sortDir=asc&page=0&size=10
+
+### 46. Admin - Xem chi tiết sản phẩm theo ID
+GET http://localhost:8080/api/admin/products/1
+
+### ==========================================
+### PUBLIC PRODUCT APIs (Không cần đăng nhập)
+### ==========================================
+
+### 47. Public - Lấy danh sách sản phẩm (lọc categoryId, keyword, minRating; sắp xếp giá/sao/lượt bán tăng hoặc giảm: sortBy=price&sortDir=asc|desc)
+GET http://localhost:8080/api/products?categoryId=&keyword=&minRating=4.0&sortBy=price&sortDir=asc&page=0&size=10
+
+### 48. Public - Xem chi tiết sản phẩm đang hoạt động
+GET http://localhost:8080/api/products/1
+
+### ==========================================
+### CART APIs (Đăng nhập tài khoản BUYER hoặc SELLER)
+### ==========================================
+
+### 49. Xem giỏ hàng
+GET http://localhost:8080/api/cart
+
+### 50. Thêm sản phẩm vào giỏ hàng
+POST http://localhost:8080/api/cart/items
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "quantity": 2
+}
+
+### 51. Thay đổi số lượng sản phẩm trong giỏ hàng
+PUT http://localhost:8080/api/cart/items/1
+Content-Type: application/json
+
+{
+  "quantity": 5
+}
+
+### 52. Tăng số lượng sản phẩm trong giỏ (+1 hoặc ?amount=2)
+PATCH http://localhost:8080/api/cart/items/1/increase?amount=1
+
+### 53. Giảm số lượng sản phẩm trong giỏ (-1 hoặc ?amount=2; về <= 0 tự xóa)
+PATCH http://localhost:8080/api/cart/items/1/decrease?amount=1
+
+### 54. Xóa 1 sản phẩm khỏi giỏ hàng
+DELETE http://localhost:8080/api/cart/items/1
+
+### 55. Xóa toàn bộ sản phẩm trong giỏ hàng
+DELETE http://localhost:8080/api/cart
+
+### ==========================================
+### ORDER APIs (Đăng nhập buyer1 / Buyer@123)
+### ==========================================
+
+### 56. Tạo danh sách đơn ảo tách theo shop (xem trước giá từng chi tiết, từng shop, tổng các đơn)
+POST http://localhost:8080/api/orders/preview
+Content-Type: application/json
+
+{
+  "productIds": [1, 3, 5]
+}
+
+### 57. Đặt hàng (kiểm tra tồn kho, trừ tồn kho, lưu đơn tách theo shop, xóa sản phẩm khỏi giỏ)
+POST http://localhost:8080/api/orders
+Content-Type: application/json
+
+{
+  "productIds": [1, 3, 5],
+  "shippingAddress": "123 Cầu Giấy, Hà Nội",
+  "receiverName": "Nguyễn Văn Mua",
+  "phone": "0912345678",
+  "paymentMethod": "COD",
+  "note": "Giao giờ hành chính"
+}
+
+### 58. Xem lịch sử đơn hàng của tôi (lọc tùy chọn status: PENDING | CONFIRMED | SHIPPING | DELIVERED | COMPLETED | CANCELLED)
+GET http://localhost:8080/api/orders?status=PENDING&page=0&size=10
+
+### 59. Xem chi tiết đơn hàng của tôi theo ID
+GET http://localhost:8080/api/orders/1
+
+### 60. User - Hủy đơn hàng (chỉ khi PENDING hoặc CONFIRMED)
+PATCH http://localhost:8080/api/orders/1/cancel
+
+### 61. User - Xác nhận hoàn thành đơn hàng (từ SHIPPING -> COMPLETED)
+PATCH http://localhost:8080/api/orders/1/complete
+
+### ==========================================
+### SELLER ORDER APIs (Đăng nhập seller1 / Seller@123)
+### ==========================================
+
+### 62. Seller - Xem danh sách đơn hàng của shop (lọc tùy chọn status)
+GET http://localhost:8080/api/seller/orders?status=PENDING&page=0&size=10
+
+### 63. Seller - Xem chi tiết đơn hàng của shop theo ID
+GET http://localhost:8080/api/seller/orders/1
+
+### 64. Seller - Xác nhận đơn hàng (PENDING -> CONFIRMED)
+PATCH http://localhost:8080/api/seller/orders/1/confirm
+
+### 65. Seller - Chuyển sang đang giao hàng (CONFIRMED -> SHIPPING)
+PATCH http://localhost:8080/api/seller/orders/1/ship
+
+### 66. Seller - Hủy đơn hàng (chỉ khi PENDING hoặc CONFIRMED)
+PATCH http://localhost:8080/api/seller/orders/1/cancel
+
+### ==========================================
+### ADMIN ORDER APIs (Đăng nhập admin / Admin@123)
+### ==========================================
+
+### 67. Admin - Xem danh sách đơn hàng (lọc tùy chọn status, shopId, userId)
+GET http://localhost:8080/api/admin/orders?status=&shopId=&userId=&page=0&size=10
+
+### 68. Admin - Xem chi tiết đơn hàng theo ID
+GET http://localhost:8080/api/admin/orders/1
+
+### 69. Admin - Hủy đơn hàng chưa hoàn thành (mọi trạng thái trừ COMPLETED và CANCELLED)
+PATCH http://localhost:8080/api/admin/orders/1/cancel
+
+### ==========================================
+### REVIEW APIs
+### ==========================================
+
+### 70. User / Seller - Gửi hoặc cập nhật đánh giá sản phẩm (đơn hàng phải COMPLETED, rating 1..5, comment tùy chọn)
+POST http://localhost:8080/api/reviews
+Content-Type: application/json
+
+{
+  "orderId": 1,
+  "productId": 1,
+  "rating": 5,
+  "comment": "Sản phẩm rất tốt, giao hàng nhanh!"
+}
+
+### 71. Public - Xem số sao trung bình, lượt đánh giá và bình luận của sản phẩm
+GET http://localhost:8080/api/products/1/reviews?page=0&size=10
+
+### 72. Admin - Xóa đánh giá
+DELETE http://localhost:8080/api/admin/reviews/1
