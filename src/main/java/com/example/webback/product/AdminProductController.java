@@ -35,4 +35,10 @@ public class AdminProductController {
     public ResponseEntity<ApiResponse<ProductResponse>> getProductDetail(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.ok(productService.getProductDetailForAdmin(id)));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteProduct(@PathVariable Long id) {
+        productService.deleteProductByAdmin(id);
+        return ResponseEntity.ok(ApiResponse.okMessage("Đã xóa sản phẩm"));
+    }
 }

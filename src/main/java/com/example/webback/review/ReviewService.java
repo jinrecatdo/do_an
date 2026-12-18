@@ -83,7 +83,10 @@ public class ReviewService {
     }
 
     @Transactional(readOnly = true)
-    public ProductReviewsResponse getPublicProductReviews(Long productId, int page, int size) {
+    public ProductReviewsResponse getPublicProductReviews(Long productId, Integer rating, int page, int size) {
+        if (rating != null && (rating < 1 || rating > 5)) {
+            throw new BadRequestException("Số sao lọc phải từ 1 đến 5");
+        }
         Product product = productRepository.findPublicById(productId, ShopStatus.ACTIVE)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm"));
 
@@ -92,7 +95,7 @@ public class ReviewService {
         Pageable pageable = PageRequest.of(safePage, safeSize);
 
         Page<ReviewResponse> reviews = reviewRepository
-                .findAllByProductIdOrderByCreatedAtDesc(productId, pageable)
+                .findPublicReviewsByProduct(productId, rating, pageable)
                 .map(ReviewResponse::from);
 
         return ProductReviewsResponse.builder()
