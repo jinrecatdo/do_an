@@ -4,6 +4,8 @@ import com.example.webback.common.exception.BadRequestException;
 import com.example.webback.common.exception.DuplicateResourceException;
 import com.example.webback.common.exception.ResourceNotFoundException;
 import com.example.webback.common.service.CloudinaryService;
+import com.example.webback.product.ProductRepository;
+import com.example.webback.product.dto.ProductResponse;
 import com.example.webback.shop.dto.RegisterShopRequest;
 import com.example.webback.shop.dto.ShopResponse;
 import com.example.webback.shop.dto.UpdateShopRequest;
@@ -19,12 +21,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class ShopService {
 
     private final ShopRepository shopRepository;
     private final UserRepository userRepository;
+    private final ProductRepository productRepository;
     private final CloudinaryService cloudinaryService;
 
     @Transactional
@@ -60,17 +65,12 @@ public class ShopService {
     public ShopResponse getPublicShopById(Long shopId) {
         Shop shop = shopRepository.findByIdAndIsApproved(shopId, ShopStatus.ACTIVE)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy cửa hàng"));
-        return ShopResponse.from(shop);
-    }
-
-    @Transactional(readOnly = true)
-    public Page<ShopResponse> getActiveShops(String keyword, int page, int size) {
-        int safePage = Math.max(page, 0);
-        int safeSize = Math.min(Math.max(size, 1), 100);
-        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "createdAt"));
-        String normalizedKeyword = keyword == null ? null : keyword.trim();
-        return shopRepository.searchByStatusAndKeyword(ShopStatus.ACTIVE, normalizedKeyword, pageable)
-                .map(ShopResponse::from);
+        List<ProductResponse> activeProducts = productRepository
+                .findAllByShopIdAndIsActiveTrueOrderByCreatedAtDesc(shop.getId())
+                .stream()
+                .map(ProductResponse::from)
+                .toList();
+        return ShopResponse.from(shop, activeProducts);
     }
 
     @Transactional
@@ -139,13 +139,29 @@ public class ShopService {
     }
 
     @Transactional
+    public ShopResponse banMyShop(Long userId) {
+        Shop shop = shopRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Bạn chưa có cửa hàng"));
+        if (shop.getIsApproved() != ShopStatus.ACTIVE) {
+            throw new BadRequestException("Chỉ có thể khóa cửa hàng đang ở trạng thái hoạt động");
+        }
+        return banShopInternal(shop);
+    }
+
+    @Transactional
     public ShopResponse banShop(Long shopId) {
         Shop shop = getShopOrThrow(shopId);
+        return banShopInternal(shop);
+    }
+
+    private ShopResponse banShopInternal(Shop shop) {
         if (shop.getIsApproved() == ShopStatus.BANNED) {
             throw new BadRequestException("Cửa hàng đã bị khóa trước đó");
         }
         shop.setIsApproved(ShopStatus.BANNED);
-        return ShopResponse.from(shopRepository.save(shop));
+        Shop saved = shopRepository.save(shop);
+        productRepository.deactivateAllByShopId(saved.getId());
+        return ShopResponse.from(saved);
     }
 
     private Shop getShopOrThrow(Long shopId) {

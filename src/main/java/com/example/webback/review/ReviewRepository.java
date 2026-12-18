@@ -11,7 +11,17 @@ import java.util.Optional;
 public interface ReviewRepository extends JpaRepository<Review, Long> {
     Optional<Review> findByUserIdAndProductIdAndOrderId(Long userId, Long productId, Long orderId);
 
-    Page<Review> findAllByProductIdOrderByCreatedAtDesc(Long productId, Pageable pageable);
+    @Query("""
+            SELECT r FROM Review r
+            WHERE r.product.id = :productId
+              AND (:rating IS NULL OR r.rating = :rating)
+            ORDER BY r.createdAt DESC, r.id DESC
+            """)
+    Page<Review> findPublicReviewsByProduct(
+            @Param("productId") Long productId,
+            @Param("rating") Integer rating,
+            Pageable pageable
+    );
 
     long countByProductId(Long productId);
 

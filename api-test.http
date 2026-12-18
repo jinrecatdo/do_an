@@ -156,10 +156,10 @@ Content-Type: image/png
 < ./shop-logo.png
 --WebAppBoundary--
 
-### 21. Xem danh sách cửa hàng đang hoạt động (công khai)
-GET http://localhost:8080/api/shops?keyword=&page=0&size=10
+### Seller - Khóa cửa hàng (ACTIVE -> BANNED, đồng thời tắt toàn bộ sản phẩm của shop)
+PATCH http://localhost:8080/api/shops/me/ban
 
-### 22. Xem danh sách cửa hàng theo ID (công khai, chỉ shop ACTIVE)
+### 22. Xem chi tiết cửa hàng theo ID kèm danh sách sản phẩm hoạt động (công khai, chỉ shop ACTIVE)
 GET http://localhost:8080/api/shops/1
 
 ### ==========================================
@@ -246,7 +246,7 @@ DELETE http://localhost:8080/api/admin/categories/1
 ### 35. Seller - Xem danh sách sản phẩm của shop
 GET http://localhost:8080/api/seller/products?isActive=&keyword=&page=0&size=10
 
-### 36. Seller - Thêm sản phẩm mới (yêu cầu file ảnh chính thứ tự 0, ảnh phụ tùy chọn tối đa 4)
+### 36. Seller - Thêm sản phẩm mới (yêu cầu file ảnh chính thứ tự 0)
 POST http://localhost:8080/api/seller/products
 Content-Type: multipart/form-data; boundary=WebAppBoundary
 
@@ -305,22 +305,6 @@ Content-Type: image/png
 < ./new-primary.png
 --WebAppBoundary--
 
-### 39. Seller - Cập nhật toàn bộ danh sách ảnh phụ (1 đến 4 file, thứ tự 1..4)
-PUT http://localhost:8080/api/seller/products/1/images/secondary
-Content-Type: multipart/form-data; boundary=WebAppBoundary
-
---WebAppBoundary
-Content-Disposition: form-data; name="files"; filename="sub1.png"
-Content-Type: image/png
-
-< ./sub1.png
---WebAppBoundary
-Content-Disposition: form-data; name="files"; filename="sub2.png"
-Content-Type: image/png
-
-< ./sub2.png
---WebAppBoundary--
-
 ### 40. Seller - Xóa ảnh phụ theo thứ tự (1..4)
 DELETE http://localhost:8080/api/seller/products/1/images/1
 
@@ -350,11 +334,11 @@ GET http://localhost:8080/api/seller/products/1
 ### 44. Admin - Xem danh sách sản phẩm (lọc isActive, categoryId, shopId, keyword; sắp xếp sortBy=soldQuantity|avgRating|createdAt, sortDir=asc|desc)
 GET http://localhost:8080/api/admin/products?isActive=true&categoryId=&shopId=&keyword=&sortBy=soldQuantity&sortDir=desc&page=0&size=10
 
-### 45. Admin - Xem danh sách sản phẩm sắp xếp theo sao đánh giá tăng dần
-GET http://localhost:8080/api/admin/products?sortBy=avgRating&sortDir=asc&page=0&size=10
-
 ### 46. Admin - Xem chi tiết sản phẩm theo ID
 GET http://localhost:8080/api/admin/products/1
+
+### Admin - Xóa sản phẩm theo ID
+DELETE http://localhost:8080/api/admin/products/1
 
 ### ==========================================
 ### PUBLIC PRODUCT APIs (Không cần đăng nhập)
@@ -486,8 +470,8 @@ Content-Type: application/json
   "comment": "Sản phẩm rất tốt, giao hàng nhanh!"
 }
 
-### 71. Public - Xem số sao trung bình, lượt đánh giá và bình luận của sản phẩm
-GET http://localhost:8080/api/products/1/reviews?page=0&size=10
+### 71. Public - Xem số sao trung bình, lượt đánh giá và bình luận của sản phẩm (lọc tùy chọn rating=1..5, luôn mới nhất trước)
+GET http://localhost:8080/api/products/1/reviews?rating=&page=0&size=10
 
 ### 72. Admin - Xóa đánh giá
 DELETE http://localhost:8080/api/admin/reviews/1

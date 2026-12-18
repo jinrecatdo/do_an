@@ -29,9 +29,10 @@ public class ReviewController {
     @GetMapping("/api/products/{productId}/reviews")
     public ResponseEntity<ApiResponse<ProductReviewsResponse>> getPublicProductReviews(
             @PathVariable Long productId,
+            @RequestParam(required = false) Integer rating,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        return ResponseEntity.ok(ApiResponse.ok(reviewService.getPublicProductReviews(productId, page, size)));
+        return ResponseEntity.ok(ApiResponse.ok(reviewService.getPublicProductReviews(productId, rating, page, size)));
     }
 }

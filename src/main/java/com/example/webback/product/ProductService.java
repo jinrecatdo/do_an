@@ -21,7 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -124,16 +123,10 @@ public class ProductService {
     public ProductResponse createProduct(
             Long userId,
             CreateProductRequest request,
-            MultipartFile primaryImage,
-            List<MultipartFile> secondaryImages
+            MultipartFile primaryImage
     ) {
         if (primaryImage == null || primaryImage.isEmpty()) {
             throw new BadRequestException("Vui lòng chọn file ảnh chính (thứ tự 0) cho sản phẩm");
-        }
-
-        List<MultipartFile> validSecondary = filterNonEmptyFiles(secondaryImages);
-        if (validSecondary.size() > MAX_SECONDARY_IMAGES) {
-            throw new BadRequestException("Chỉ được thêm tối đa 4 ảnh phụ");
         }
 
         Shop shop = getActiveSellerShop(userId);
@@ -156,16 +149,6 @@ public class ProductService {
                 .isPrimary(true)
                 .sortOrder(0)
                 .build());
-
-        for (int i = 0; i < validSecondary.size(); i++) {
-            String secondaryUrl = cloudinaryService.uploadImage(validSecondary.get(i), "products");
-            product.getImages().add(ProductImage.builder()
-                    .product(product)
-                    .imageUrl(secondaryUrl)
-                    .isPrimary(false)
-                    .sortOrder(i + 1)
-                    .build());
-        }
 
         return ProductResponse.from(productRepository.save(product));
     }
@@ -229,37 +212,6 @@ public class ProductService {
     }
 
     @Transactional
-    public ProductResponse updateSecondaryImages(Long userId, Long productId, List<MultipartFile> files) {
-        List<MultipartFile> validFiles = filterNonEmptyFiles(files);
-        if (validFiles.isEmpty() || validFiles.size() > MAX_SECONDARY_IMAGES) {
-            throw new BadRequestException("Vui lòng chọn từ 1 đến 4 ảnh phụ");
-        }
-
-        Product product = getOwnedProduct(productId, userId);
-
-        List<ProductImage> oldSecondary = product.getImages().stream()
-                .filter(img -> img.getSortOrder() != null && img.getSortOrder() >= 1)
-                .toList();
-        if (!oldSecondary.isEmpty()) {
-            product.getImages().removeAll(oldSecondary);
-            productImageRepository.deleteAll(oldSecondary);
-            productImageRepository.flush();
-        }
-
-        for (int i = 0; i < validFiles.size(); i++) {
-            String imageUrl = cloudinaryService.uploadImage(validFiles.get(i), "products");
-            product.getImages().add(ProductImage.builder()
-                    .product(product)
-                    .imageUrl(imageUrl)
-                    .isPrimary(false)
-                    .sortOrder(i + 1)
-                    .build());
-        }
-
-        return ProductResponse.from(productRepository.save(product));
-    }
-
-    @Transactional
     public ProductResponse deleteSecondaryImage(Long userId, Long productId, int sortOrder) {
         if (sortOrder == 0) {
             throw new BadRequestException("Không thể xóa ảnh chính ở thứ tự 0, chỉ có thể thay thế ảnh chính");
@@ -293,13 +245,11 @@ public class ProductService {
         return ProductResponse.from(productRepository.save(product));
     }
 
-    private List<MultipartFile> filterNonEmptyFiles(List<MultipartFile> files) {
-        if (files == null) {
-            return List.of();
-        }
-        return files.stream()
-                .filter(file -> file != null && !file.isEmpty())
-                .toList();
+    @Transactional
+    public void deleteProductByAdmin(Long productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy sản phẩm"));
+        productRepository.delete(product);
     }
 
     private Shop getActiveSellerShop(Long userId) {

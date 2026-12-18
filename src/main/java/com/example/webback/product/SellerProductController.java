@@ -17,8 +17,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/seller/products")
 @RequiredArgsConstructor
@@ -53,11 +51,10 @@ public class SellerProductController {
     public ResponseEntity<ApiResponse<ProductResponse>> createProduct(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @ModelAttribute CreateProductRequest request,
-            @RequestParam("primaryImage") MultipartFile primaryImage,
-            @RequestParam(value = "secondaryImages", required = false) List<MultipartFile> secondaryImages
+            @RequestParam("primaryImage") MultipartFile primaryImage
     ) {
         ProductResponse created = productService.createProduct(
-                userDetails.getId(), request, primaryImage, secondaryImages
+                userDetails.getId(), request, primaryImage
         );
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.ok("Thêm sản phẩm thành công", created));
@@ -85,16 +82,6 @@ public class SellerProductController {
                 ? "Cập nhật ảnh chính (thứ tự 0) thành công"
                 : "Cập nhật ảnh phụ thứ tự " + sortOrder + " thành công";
         return ResponseEntity.ok(ApiResponse.ok(message, updated));
-    }
-
-    @PutMapping(value = "/{id}/images/secondary", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ApiResponse<ProductResponse>> updateSecondaryImages(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @PathVariable Long id,
-            @RequestParam("files") List<MultipartFile> files
-    ) {
-        ProductResponse updated = productService.updateSecondaryImages(userDetails.getId(), id, files);
-        return ResponseEntity.ok(ApiResponse.ok("Cập nhật danh sách ảnh phụ thành công", updated));
     }
 
     @DeleteMapping("/{id}/images/{sortOrder}")

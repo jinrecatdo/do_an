@@ -7,7 +7,6 @@ import com.example.webback.shop.dto.ShopResponse;
 import com.example.webback.shop.dto.UpdateShopRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -44,15 +43,6 @@ public class ShopController {
         return ResponseEntity.ok(ApiResponse.ok(shopService.getPublicShopById(id)));
     }
 
-    @GetMapping
-    public ResponseEntity<ApiResponse<Page<ShopResponse>>> getActiveShops(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
-        return ResponseEntity.ok(ApiResponse.ok(shopService.getActiveShops(keyword, page, size)));
-    }
-
     @PutMapping("/me")
     public ResponseEntity<ApiResponse<ShopResponse>> updateMyShop(
             @AuthenticationPrincipal CustomUserDetails userDetails,
@@ -69,5 +59,13 @@ public class ShopController {
     ) {
         ShopResponse updated = shopService.updateMyShopLogo(userDetails.getId(), file);
         return ResponseEntity.ok(ApiResponse.ok("Cập nhật ảnh cửa hàng thành công", updated));
+    }
+
+    @PatchMapping("/me/ban")
+    public ResponseEntity<ApiResponse<ShopResponse>> banMyShop(
+            @AuthenticationPrincipal CustomUserDetails userDetails
+    ) {
+        ShopResponse updated = shopService.banMyShop(userDetails.getId());
+        return ResponseEntity.ok(ApiResponse.ok("Đã khóa cửa hàng và ẩn toàn bộ sản phẩm của cửa hàng", updated));
     }
 }
