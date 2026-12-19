@@ -20,11 +20,12 @@ public class SellerOrderController {
     public ResponseEntity<ApiResponse<Page<OrderResponse>>> getSellerOrders(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam(required = false) OrderStatus status,
+            @RequestParam(required = false) String orderCode,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
         return ResponseEntity.ok(ApiResponse.ok(
-                orderService.getSellerOrders(userDetails.getId(), status, page, size)
+                orderService.getSellerOrders(userDetails.getId(), status, orderCode, page, size)
         ));
     }
 

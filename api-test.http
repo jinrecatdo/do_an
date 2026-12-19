@@ -115,6 +115,9 @@ Content-Type: application/json
   "isActive": true
 }
 
+### Admin - Xóa tài khoản người dùng (không xóa được tài khoản ADMIN)
+DELETE http://localhost:8080/api/admin/users/2
+
 ### ==========================================
 ### SHOP APIs (Đăng nhập tài khoản user/buyer trước)
 ### ==========================================
@@ -427,8 +430,8 @@ PATCH http://localhost:8080/api/orders/1/complete
 ### SELLER ORDER APIs (Đăng nhập seller1 / Seller@123)
 ### ==========================================
 
-### 62. Seller - Xem danh sách đơn hàng của shop (lọc tùy chọn status)
-GET http://localhost:8080/api/seller/orders?status=PENDING&page=0&size=10
+### 62. Seller - Xem danh sách đơn hàng của shop (lọc tùy chọn status, orderCode)
+GET http://localhost:8080/api/seller/orders?status=PENDING&orderCode=&page=0&size=10
 
 ### 63. Seller - Xem chi tiết đơn hàng của shop theo ID
 GET http://localhost:8080/api/seller/orders/1
@@ -446,8 +449,8 @@ PATCH http://localhost:8080/api/seller/orders/1/cancel
 ### ADMIN ORDER APIs (Đăng nhập admin / Admin@123)
 ### ==========================================
 
-### 67. Admin - Xem danh sách đơn hàng (lọc tùy chọn status, shopId, userId)
-GET http://localhost:8080/api/admin/orders?status=&shopId=&userId=&page=0&size=10
+### 67. Admin - Xem danh sách đơn hàng (lọc tùy chọn status, shopId, userId, orderCode)
+GET http://localhost:8080/api/admin/orders?status=&shopId=&userId=&orderCode=&page=0&size=10
 
 ### 68. Admin - Xem chi tiết đơn hàng theo ID
 GET http://localhost:8080/api/admin/orders/1

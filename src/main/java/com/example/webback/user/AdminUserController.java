@@ -47,4 +47,10 @@ public class AdminUserController {
                 : "Đã vô hiệu hóa tài khoản người dùng";
         return ResponseEntity.ok(ApiResponse.ok(message, updated));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable Long id) {
+        userService.deleteUserByAdmin(id);
+        return ResponseEntity.ok(ApiResponse.okMessage("Đã xóa tài khoản người dùng"));
+    }
 }

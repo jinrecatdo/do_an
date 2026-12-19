@@ -78,6 +78,15 @@ public class UserService {
         return UserResponse.from(userRepository.save(user));
     }
 
+    @Transactional
+    public void deleteUserByAdmin(Long targetUserId) {
+        User user = getUserById(targetUserId);
+        if (user.getRole() == UserRole.ADMIN) {
+            throw new BadRequestException("Không thể xóa tài khoản quản trị viên");
+        }
+        userRepository.delete(user);
+    }
+
     public User getUserById(Long userId) {
         return userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy người dùng"));
