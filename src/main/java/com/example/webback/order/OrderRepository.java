@@ -29,11 +29,14 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             JOIN o.items i
             WHERE i.shop.id = :shopId
               AND (:status IS NULL OR o.status = :status)
+              AND (:orderCode IS NULL OR :orderCode = ''
+                   OR LOWER(o.orderCode) LIKE LOWER(CONCAT('%', :orderCode, '%')))
             ORDER BY o.createdAt DESC
             """)
     Page<Order> findSellerOrders(
             @Param("shopId") Long shopId,
             @Param("status") OrderStatus status,
+            @Param("orderCode") String orderCode,
             Pageable pageable
     );
 
@@ -54,12 +57,15 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
             WHERE (:status IS NULL OR o.status = :status)
               AND (:shopId IS NULL OR i.shop.id = :shopId)
               AND (:userId IS NULL OR o.user.id = :userId)
+              AND (:orderCode IS NULL OR :orderCode = ''
+                   OR LOWER(o.orderCode) LIKE LOWER(CONCAT('%', :orderCode, '%')))
             ORDER BY o.createdAt DESC
             """)
     Page<Order> findOrdersForAdmin(
             @Param("status") OrderStatus status,
             @Param("shopId") Long shopId,
             @Param("userId") Long userId,
+            @Param("orderCode") String orderCode,
             Pageable pageable
     );
 }

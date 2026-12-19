@@ -19,11 +19,12 @@ public class AdminOrderController {
             @RequestParam(required = false) OrderStatus status,
             @RequestParam(required = false) Long shopId,
             @RequestParam(required = false) Long userId,
+            @RequestParam(required = false) String orderCode,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
         return ResponseEntity.ok(ApiResponse.ok(
-                orderService.getOrdersForAdmin(status, shopId, userId, page, size)
+                orderService.getOrdersForAdmin(status, shopId, userId, orderCode, page, size)
         ));
     }
 

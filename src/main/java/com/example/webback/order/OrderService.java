@@ -205,12 +205,13 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public Page<OrderResponse> getSellerOrders(Long userId, OrderStatus status, int page, int size) {
+    public Page<OrderResponse> getSellerOrders(Long userId, OrderStatus status, String orderCode, int page, int size) {
         Shop shop = getActiveSellerShop(userId);
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), 100);
         Pageable pageable = PageRequest.of(safePage, safeSize);
-        return orderRepository.findSellerOrders(shop.getId(), status, pageable)
+        String normalizedOrderCode = orderCode == null ? null : orderCode.trim();
+        return orderRepository.findSellerOrders(shop.getId(), status, normalizedOrderCode, pageable)
                 .map(OrderResponse::from);
     }
 
@@ -247,11 +248,12 @@ public class OrderService {
     }
 
     @Transactional(readOnly = true)
-    public Page<OrderResponse> getOrdersForAdmin(OrderStatus status, Long shopId, Long userId, int page, int size) {
+    public Page<OrderResponse> getOrdersForAdmin(OrderStatus status, Long shopId, Long userId, String orderCode, int page, int size) {
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), 100);
         Pageable pageable = PageRequest.of(safePage, safeSize);
-        return orderRepository.findOrdersForAdmin(status, shopId, userId, pageable)
+        String normalizedOrderCode = orderCode == null ? null : orderCode.trim();
+        return orderRepository.findOrdersForAdmin(status, shopId, userId, normalizedOrderCode, pageable)
                 .map(OrderResponse::from);
     }
 
