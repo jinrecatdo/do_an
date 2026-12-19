@@ -26,6 +26,8 @@ public class OrderResponse {
     private PaymentMethod paymentMethod;
     private String note;
     private LocalDateTime createdAt;
+    private LocalDateTime completedAt;
+    private LocalDateTime cancelledAt;
     private List<OrderItemDetailResponse> items;
 
     public static OrderResponse from(Order order) {
@@ -61,6 +63,8 @@ public class OrderResponse {
                 .paymentMethod(order.getPaymentMethod())
                 .note(order.getNote())
                 .createdAt(order.getCreatedAt())
+                .completedAt(order.getCompletedAt())
+                .cancelledAt(order.getCancelledAt())
                 .items(itemResponses)
                 .build();
     }
